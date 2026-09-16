@@ -418,12 +418,21 @@ function setStatus(s){
 function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 /* ============ 金額フォーマット ============ */
-function man(n){ // 円→「◯◯万」表記
+function man(n){ // 円→「◯◯万」表記（千円の位＝小数第1位まで。.0は省略）
   if(n==null||isNaN(n))return "—";
   if(n===0)return "0";
-  const m=n/10000;
-  if(Math.abs(m)>=10000){const oku=Math.floor(Math.abs(m)/10000);const rest=Math.round(Math.abs(m)%10000);return (n<0?"-":"")+oku+"億"+(rest?(","+String(rest).padStart(4,'0').replace(/^0+/,'')+"万"):"");}
-  return (n<0?"-":"")+Math.round(Math.abs(m)).toLocaleString()+"万";
+  const sign=n<0?"-":"";
+  const k=Math.round(Math.abs(n)/1000); // 千円単位に丸める
+  if(k===0)return "0";
+  const fmt=t=>{ // t: 千円単位 → 「1,234.5」
+    const i=Math.floor(t/10), d=t%10;
+    return i.toLocaleString()+(d?"."+d:"");
+  };
+  if(k>=100000){ // 1億以上
+    const oku=Math.floor(k/100000), rest=k%100000;
+    return sign+oku+"億"+(rest?fmt(rest)+"万":"");
+  }
+  return sign+fmt(k)+"万";
 }
 function yen(n){return "¥"+Math.round(n).toLocaleString();}
 

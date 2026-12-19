@@ -183,6 +183,81 @@ function chair(x,y,a=0,c=sage,arm=false){
  obj(0,0,.39,.49,.47,.095,c,.055);obj(0,.205,.47,.47,.085,.38,c,.042);
  if(arm)for(let i of [-1,1]){obj(i*.252,0,.43,.055,.46,.19,sage,.025);obj(i*.252,0,.618,.062,.47,.035,wood,.025)}
 }
+// Catalog-based furniture. Coordinates and dimensions are in metres.
+function furnitureAxes(x,y,a){
+ const t=a*rad;
+ return (u,v,z)=>[x+u*cos(t)-v*sin(t),y+u*sin(t)+v*cos(t),z]
+}
+// A rectangular wooden member with tapered, optionally inclined sections.
+function sizedMember(T,path,c,k=2){
+ const rings=path.map(([u,v,z,w,d])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>T(u+i*w/2,v+j*d/2,z)));
+ for(let n=0;n<rings.length-1;n++)for(let i=0;i<4;i++){
+  let j=(i+1)%4;face(rings[n][i],rings[n][j],rings[n+1][j],rings[n+1][i],c,k)
+ }
+ face(...rings[0].slice().reverse(),c,k);face(...rings[rings.length-1],c,k)
+}
+// Continuous curved seat or back, with a closed edge and shaped cross-section.
+function moldedPanel(T,profile,thick,c,curve=.009){
+ const xs=[-1,-.85,-.5,0,.5,.85,1];
+ function surface(i,j,inner){
+  const [v,z,w]=profile[i],p=profile[Math.max(0,i-1)],q=profile[Math.min(profile.length-1,i+1)];
+  const dy=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dy,dz)||1;
+  const u=xs[j],offset=curve*u*u-(inner?thick:0);
+  return T(u*w,v-offset*dz/l,z+offset*dy/l)
+ }
+ const A=profile.map((p,i)=>xs.map((_,j)=>surface(i,j,false)));
+ const B=profile.map((p,i)=>xs.map((_,j)=>surface(i,j,true)));
+ const n=A.length-1,m=xs.length-1;
+ for(let i=0;i<n;i++){
+  for(let j=0;j<m;j++){
+   face(A[i][j],A[i][j+1],A[i+1][j+1],A[i+1][j],c);
+   face(B[i][j],B[i+1][j],B[i+1][j+1],B[i][j+1],c)
+  }
+  face(A[i][0],A[i+1][0],B[i+1][0],B[i][0],c);
+  face(A[i][m],B[i][m],B[i+1][m],A[i+1][m],c)
+ }
+ for(let j=0;j<m;j++){
+  face(A[0][j+1],A[0][j],B[0][j],B[0][j+1],c);
+  face(A[n][j],A[n][j+1],B[n][j+1],B[n][j],c)
+ }
+}
+// C-53 / NA-WH: white molded shell, beige upholstered seat, splayed natural-wood legs.
+// Chair dimensions estimated from the supplied reference photograph.
+function c53Chair(x,y,a=0){
+ const T=furnitureAxes(x,y,a),frame=0xd3ad7d,seat=0xcab79c,shell=0xf1f2ee;
+ for(let i of [-1,1])for(let j of [-1,1]){
+  sizedMember(T,[[i*.221,j*.224,.006,.027,.032],[i*.174,j*.159,.311,.036,.039],[i*.129,j*.103,.425,.049,.052]],frame)
+ }
+ sizedMember(T,[[0,0,.40,.324,.261],[0,0,.432,.324,.261]],tint(frame,.92));
+ moldedPanel(T,[[-.242,.441,.17],[-.232,.453,.204],[-.202,.46,.23],[-.108,.46,.231],[.055,.445,.222],[.135,.449,.206],[.183,.471,.193],[.204,.513,.191],[.223,.601,.184],[.245,.722,.174],[.25,.807,.165],[.245,.828,.144]],.017,shell,.015);
+ moldedPanel(T,[[-.232,.466,.151],[-.215,.486,.199],[-.183,.491,.214],[-.075,.49,.216],[.056,.478,.205],[.119,.476,.184],[.145,.471,.151]],.027,seat,.009)
+}
+// C-07 Apoyla: wooden frame with green leather seat and inset backrest.
+function c07Chair(x,y,c){
+ const T=furnitureAxes(x,y,0),frame=0xd0a574;
+ for(let i of [-1,1]){
+  sizedMember(T,[[i*.198,-.195,.005,.034,.034],[i*.202,-.17,.422,.043,.044]],frame);
+  sizedMember(T,[[i*.202,.225,.005,.033,.035],[i*.202,.176,.413,.043,.049],[i*.202,.249,.846,.04,.047]],frame);
+  round(x+i*.201,y,.357,.046,.387,.065,.006,frame,2);
+  round(x+i*.201,y,.211,.032,.368,.030,.004,frame,2)
+ }
+ round(x,y-.172,.36,.402,.046,.063,.007,frame,2);
+ round(x,y+.178,.36,.402,.045,.063,.007,frame,2);
+ round(x,y-.188,.21,.397,.029,.03,.003,frame,2);
+ round(x,y+.247,.816,.45,.049,.034,.007,frame,2);
+ round(x,y+.182,.465,.402,.042,.035,.004,frame,2);
+ round(x,y,.42,.431,.418,.052,.035,c);
+ moldedPanel(T,[[.169,.481,.161],[.179,.506,.174],[.196,.591,.178],[.216,.698,.178],[.222,.724,.162]],.041,c,.006)
+}
+// S・SM-18・B・LW, exact catalog footprint and seat height, six wooden legs.
+function infectionDaybench(x,y){
+ const T=furnitureAxes(x,y,0),frame=0xd0a574,base=0x51453a,seat=0xcab79c;
+ for(let i of [-.76,0,.76])for(let j of [-1,1]){
+  sizedMember(T,[[i,j*.218,.005,.027,.027],[i,j*.218,.173,.048,.045]],frame)
+ }
+ round(x,y,.17,1.785,.585,.103,.023,base);
+ round(x,y,.273,1.8,.6,.127,.027,seat)
+}
 function stool(x,y,c=teal){cyl(x,y,.015,.165,.03,steel);cyl(x,y,.04,.036,.38,steel);cyl(x,y,.42,.18,.082,c,16)}
 function examDesk(x,y){
  const frame=0xf4f4f5,top=[];
@@ -291,7 +366,7 @@ function consult(){
 if(!roof&&showFurniture){
  // Maniera palette (approximate display colors, based on approved sample images).
  const maniera8251=0xeee0c8,maniera8258=0xb8a58e,maniera8249=0x949972;
- desk(.087,.09,2.84,.45);for(let x of [1.15,1.85,2.54])chair(x,.81,0,maniera8249);
+ desk(.087,.09,2.84,.45);for(let x of [1.15,1.85,2.54])c07Chair(x,.81,maniera8249);
  round(.44,.311,.752,.332,.369,.425,.04,white);cyl(.44,.29,1.177,.133,.185,0xa1d8dd,24);
  ct(.44,.498,.806,.233,.012,.23,0x757d80);ct(.44,.505,.788,.256,.066,.017,steel);
  for(let i of [-1,1])ct(.44+.058*i,.514,1.004,.042,.035,.056,i<0?0xdc7455:0x468eb4);
@@ -387,7 +462,8 @@ if(!roof&&showFurniture){
  toilet(8.03,.49);sink(8.96,.245,.69);ct(7.75,1.53,0,.33,.58,.45,white);
  toilet(10.94,1.7,true);toilet(9.4,10.2,true);toilet(16.47,2.49);sink(16.49,3.49,.69);
  cabinet(9.61,.73,1.17,.38);sink(11.12,.34,.72);
- for(let x of [5.79,7.91])stool(x,3.681,beige);
+ // Clearances: consultation room openings 6.38–7.43 m and 9.03–10.08 m; chairs on solid wall segments.
+ for(let x of [5.89,7.88,8.58])c53Chair(x,3.62);
  for(let dx of [0,2.65]){
  bed(5.815+dx,5.03,false,vanilla);examDesk(7.278+dx,4.88);
  stool(6.931+dx,5.035,vanilla);chair(6.926+dx,6.097,90,dx?leaf:0xf38736);
@@ -415,9 +491,7 @@ if(!roof&&showFurniture){
  box(12.72,7.765,.593,.305,.033,.066,0xc69d77);
  box(11.961,8.49,.594,.03,.139,.066,0xc69d77);
  chair(13.43,8.046,-90,lemon);
- for(let i of [-1,1])for(let j of [-1,1])cyl(12.883+i*.767,10.228+j*.276,.003,.033,.159,0x805a3d);
- round(12.883,10.228,.15,1.766,.72,.175,.065,0xb99570);
- round(12.883,10.228,.325,1.8,.75,.142,.075,0xe1bd92);
+ infectionDaybench(12.883,10.30);
  stool(10.28,10.18);cabinet(11.34,9.79,.45,.81,.8);
  for(let i of [16.09,17.47])cabinet(i,.13,.34,1.8,low?.97:1.8,beige,3);
  cabinet(16.085,4.65,.54,1.18);sink(16.37,4.96,.84);cabinet(16.1,3.92,.59,.65,.95,porc,1);
@@ -600,13 +674,13 @@ const presets={
  aisle:{x:2.45,y:7.97,z:1.44,az:-22,el:18,span:1.85,mode:'eye',eye:true},
  desk1:{x:6.32,y:4.38,z:1.62,az:133,el:31,span:1.72,mode:'eye',eye:true},
  desk2:{x:8.97,y:4.38,z:1.62,az:133,el:31,span:1.72,mode:'eye',eye:true},reception:{x:4.87,y:5.27,z:1.51,az:-152,el:32,span:1.9,mode:'eye',eye:true},
- water:{x:1.42,y:2.33,z:1.46,az:-1,el:22,span:1.98,mode:'eye',eye:true},
+ water:{x:1.52,y:2.65,z:1.47,az:0,el:19,span:2.02,mode:'eye',eye:true},
  bp:{x:2.26,y:6.98,z:1.42,az:-116,el:23,span:1.72,mode:'eye',eye:true},
  talk:{x:4.83,y:2.01,z:1.56,az:-47,el:36,span:2.13,mode:'eye',eye:true},
  clinic2:{x:9.18,y:7.77,z:1.58,az:4,el:17,span:1.82,mode:'eye',eye:true},
  director:{x:18.24,y:2.71,z:1.42,az:36,el:7,span:1.96,mode:'eye',eye:true},
  staff:{x:19.38,y:3.86,z:1.61,az:180,el:29,span:2.18,mode:'eye',eye:true},
- hall:{x:3.28,y:2.92,z:1.46,az:90,el:3,span:1.83,mode:'eye',eye:true},
+ hall:{x:10.46,y:2.85,z:1.48,az:-108,el:12,span:2.14,mode:'eye',eye:true},
  low:{x:9.76,y:5.66,z:.41,az:14,el:55,span:24.8,fmt:1.41,mode:'low'},
  top:{x:9.98,y:6.04,z:.3,az:0,el:90,span:23.45,fmt:1.64,mode:'low'},
  roof:{x:10,y:6.28,z:1.45,az:24,el:19,span:33.1,fmt:1.98,mode:'roof'},
@@ -616,6 +690,7 @@ const presets={
  treatment:{x:13.03,y:4.78,z:1.59,az:99,el:25,span:2.25,mode:'eye',eye:true},
  pay:{x:1.978,y:5.97,z:1.25,az:76,el:15,span:1.58,mode:'eye',eye:true},
  exam:{x:11.99,y:9.18,z:1.53,az:94,el:27,span:2.48,mode:'eye',eye:true},
+ examBench:{x:12.42,y:8.75,z:1.4,az:173,el:23,span:1.82,mode:'eye',eye:true},
  ward:{x:3.86,y:8.54,z:1.52,az:137,el:21,span:1.96,mode:'eye',eye:true}
 };
 
@@ -639,7 +714,7 @@ function focusOn(i){
  $('focus').querySelector('b').textContent=name;$('focus').querySelector('span').textContent=area?area.toFixed(2)+' ㎡':'';update()
 }
 function press(el,val){el.classList.toggle('active',val);el.setAttribute('aria-pressed',String(val))}
-const choices={eye:{eye:'待合から受付',sofas:'受付から待合',aisle:'入口から待合',water:'北側カウンター',bp:'血圧測定',talk:'説明室',hall:'中待合・通路',director:'院長室',staff:'スタッフ室',reception:'受付内',pay:'受付・自動釣銭機',clinic:'診察室１',clinic2:'診察室２',desk1:'診察室１・机',desk2:'診察室２・机',treatment:'処置室',ward:'感染外来待合',exam:'感染外来診察室'},roof:{roof:'外観全体',front:'正面から'}};
+const choices={eye:{eye:'待合から受付',sofas:'受付から待合',aisle:'入口から待合',water:'北側カウンター',bp:'血圧測定',talk:'説明室',hall:'中待合・通路',director:'院長室',staff:'スタッフ室',reception:'受付内',pay:'受付・自動釣銭機',clinic:'診察室１',clinic2:'診察室２',desk1:'診察室１・机',desk2:'診察室２・机',treatment:'処置室',ward:'感染外来待合',exam:'感染外来診察室',examBench:'感染外来・長椅子'},roof:{roof:'外観全体',front:'正面から'}};
 function group(){return v.eye?'eye':v.mode==='roof'?'roof':view==='top'?'top':'low'}
 function loads(name){
  let mesh=v?.mesh,shadow=v?.shadow;v={...presets[name],mesh,shadow};view=name;zoomFactor=1;

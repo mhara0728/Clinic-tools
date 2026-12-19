@@ -184,14 +184,28 @@ function chair(x,y,a=0,c=sage,arm=false){
  if(arm)for(let i of [-1,1]){obj(i*.252,0,.43,.055,.46,.19,sage,.025);obj(i*.252,0,.618,.062,.47,.035,wood,.025)}
 }
 function stool(x,y,c=teal){cyl(x,y,.015,.165,.03,steel);cyl(x,y,.04,.036,.38,steel);cyl(x,y,.42,.18,.082,c,16)}
+function examDesk(x,y){
+ const frame=0xf4f4f5,top=[];
+ for(let i=0;i<=32;i++){let a=PI+i*PI/32;top.push([x+.35+.35*cos(a),y+.35+.35*sin(a)])}
+ top.push([x+.70,y+1.8],[x,y+1.8]);
+ prism(top,.723,.029,0xd8bb8d,2,0xe1c49b);
+ box(x+.624,y+.356,.397,.028,1.39,.318,frame);
+ box(x+.664,y+.35,.712,.032,1.45,.049,frame);
+ for(let t of [.38,1.768]){
+ ct(x+.577,y+t,.038,.195,.044,.684,frame);
+ ct(x+.35,y+t,.694,.635,.047,.029,frame);
+ ct(x+.35,y+t,.016,.635,.045,.035,frame);
+ for(let k of [.066,.643])cyl(x+k,y+t,.002,.019,.015,black);
+ }
+}
 function desk(x,y,w,d){
  box(x,y,.702,w,d,.05,0xe8c597,2);for(let i of [.04,w-.075])for(let j of [.055,d-.085])box(x+i,y+j,.01,.035,.035,.7,steel)
 }
-function bed(x,y,hor=false,c=sea){
+function bed(x,y,hor=false,c=sea,reverse=false){
  function b(a,v,z,w,d,h,r,col){round(x+(hor?v:a),y+(hor?a:v),z,hor?d:w,hor?w:d,h,r,col)}
  for(let i of [-1,1])for(let j of [-1,1])b(i*.23,j*.69,0,.06,.06,.47,.01,steel)
- b(0,0,.41,.6,1.73,.087,.04,0xb6c4c2);b(0,0,.49,.65,1.8,.124,.052,c);b(0,-.62,.614,.495,.305,.085,.058,white);
- b(0,.5,.615,.653,.31,.018,.012,tint(c,1.1))
+ b(0,0,.41,.6,1.73,.087,.04,0xb6c4c2);b(0,0,.49,.65,1.8,.124,.052,c);b(0,reverse?.62:-.62,.614,.495,.305,.085,.058,white);
+ b(0,reverse?-.5:.5,.615,.653,.31,.018,.012,tint(c,1.1))
 }
 function cabinet(x,y,w,d,h=.84,c=0xede4d4,n=2){
  box(x+.02,y+.02,0,w-.04,d-.04,.1,steel);
@@ -220,14 +234,107 @@ function equipment(x,y){
  ct(x,y,.08,.45,.42,.08,steel);ct(x,y,.15,.34,.31,.53,porc);ct(x,y,.68,.5,.46,.071,white);screen(x,y-.095,0,.69);
  for(let i of [-1,1])for(let j of [-1,1])cyl(x+i*.18,y+j*.15,.006,.041,.083,black)
 }
+const lemon=0xefbd36,leaf=0x6a9e61,vanilla=0xffedc3;
+function lounge(y){
+ const x=15.19,c=0xd6c6af;
+ round(x,y,.025,.76,.72,.095,.04,0x353234);
+ round(x,y,.11,.89,.86,.25,.085,tint(c,.86));
+ round(x-.104,y,.34,.72,.578,.115,.067,c);
+ for(let i of [-1,1]){
+ round(x-.02,y+i*.367,.115,.83,.166,.403,.076,tint(c,.96));
+ round(x-.027,y+i*.365,.50,.82,.17,.108,.08,c);
+ }
+ round(x-.435,y,.129,.10,.552,.19,.04,c);
+ round(x+.29,y,.37,.252,.64,.27,.092,c);
+ round(x+.335,y,.645,.236,.65,.19,.088,c);
+ round(x+.36,y,.838,.25,.656,.162,.10,c);
+}
+function booth(){
+ const c=0xd5aa67;
+ for(let yy of [7.39,8.13]){
+ for(let j=0;j<10;j++){
+ let t=j*PI/20;
+ ct(.492,yy,1.29+.135*sin(t),.77-.27*(1-cos(t)),.027,.135*(sin(t+PI/20)-sin(t))+.001,c,2)
+ }
+ ct(.492,yy,.003,.77,.027,1.288,c,2);
+ }
+ ct(.122,7.76,.01,.027,.72,1.27,c,2);
+ ct(.416,7.76,.679,.56,.71,.033,white);
+ for(let y of [7.55,7.97])ct(.42,y,.712,.395,.022,.065,porc);
+ ct(.42,7.76,.777,.404,.46,.021,white);
+ round(.434,7.76,.798,.36,.42,.06,.036,porc);
+ ct(.554,7.825,.859,.092,.144,.012,ink);
+ ct(.547,7.94,.859,.04,.04,.015,0xff9524);
+ for(let j=0;j<36;j++){
+ function p(i,r,x){let a=i*PI/18;return [x,7.69+r*cos(a),.987+r*sin(a)+.22*(x-.4)]}
+ let a=j+1;
+ face(p(j,.142,.25),p(a,.142,.25),p(a,.142,.505),p(j,.142,.505),white,3);
+ face(p(j,.105,.25),p(j,.105,.505),p(a,.105,.505),p(a,.105,.25),steel,3);
+ for(let x of [.25,.505])face(p(j,.105,x),p(j,.142,x),p(a,.142,x),p(a,.105,x),white,3);
+ }
+ cyl(.957,7.76,.405,.19,.077,0x242426,24);cyl(.957,7.76,.067,.037,.34,steel);
+ for(let i=0;i<5;i++){let a=i*2*PI/5;rod([.957,7.76,.099],[.957+.23*cos(a),7.76+.23*sin(a),.025],.023,black)}
+}
+function consult(){
+ const x=3.805,y=1.1,dark=0x28252a;
+ round(x,y,.705,1.2,.75,.04,.032,0xe4c9a5,2);
+ for(let i of [-1,1])for(let j of [-1,1]){
+ ct(x+i*.551,y+j*.327,.005,.055,.055,.7,0x998062);
+ let u=x+i*.29,v=y+j*.63;
+ for(let a of [-1,1])for(let b of [-1,1])ct(u+a*.185,v+b*.17,.008,.031,.031,.404,0x513b2a);
+ round(u,v,.399,.462,.447,.075,.04,dark);
+ round(u,v+j*.195,.46,.462,.063,.398,.029,dark);
+ for(let k=-2;k<=2;k++)ct(u+.079*k,v+j*.162,.493,.004,.005,.35,0x474044);
+ round(u,v+j*.246,.722,.262,.043,.028,.017,0x92704f);
+ }
+}
 if(!roof&&showFurniture){
- desk(.087,.09,2.84,.45);for(let x of [.44,1.15,1.85,2.54])chair(x,.81);
- cabinet(2.45,1.49,.47,.46,1.12,porc,1);cyl(2.68,1.72,1.12,.16,.29,0xaff0ef);
- for(let y of [1.89,2.49,3.09,3.75,4.35,4.95,5.76,6.36,6.96])chair(.405,y,90,0xd7c7ad,true);
- for(let y of [2.94,3.54,4.14,5.36,5.96,6.56])chair(1.59,y,90,0xe2d4bd,true);
- desk(.31,7.4,.44,.7);ct(.53,7.76,.76,.31,.35,.23,white);chair(.98,7.62,-90);
+ desk(.087,.09,2.84,.45);for(let x of [1.15,1.85,2.54])chair(x,.81,0,0xffefd1);
+ round(.44,.311,.752,.332,.369,.425,.04,white);cyl(.44,.29,1.177,.133,.185,0xa1d8dd,24);
+ ct(.44,.498,.806,.233,.012,.23,0x757d80);ct(.44,.505,.788,.256,.066,.017,steel);
+ for(let i of [-1,1])ct(.44+.058*i,.514,1.004,.042,.035,.056,i<0?0xdc7455:0x468eb4);
+ // West wall: three connected banks, eight individual seats
+ let seatIndex=0;
+ for(const [start,count] of [[1.57,3],[3.71,2],[5.25,3]]){
+ for(let i=0;i<count;i++){
+ const y=start+.60*i+.30,c=seatIndex++%2?0xffefd1:0xb69a80;
+ for(let x of [.16,.635])for(let dy of [-.265,.265])ct(x,y+dy,.005,.044,.042,.327,oak,2);
+ ct(.40,y,.287,.566,.595,.062,wood,2);
+ round(.436,y,.35,.528,.596,.101,.047,c);
+ round(.158,y,.349,.136,.598,.491,.052,c);
+ ct(.227,y,.459,.003,.004,.373,tint(c,.83));
+ ct(.227,y,.655,.003,.58,.004,tint(c,.83));
+ rod([.227,y,.657],[.236,y,.657],.015,tint(c,.75),12);
+ ct(.237,y,.657,.005,.019,.019,tint(c,.8));
+ }
+ for(let j=1;j<count;j++)round(.436,start+.60*j,.441,.514,.052,.205,.025,0xb69a80);
+ }
+ // Three 1185 x 660 mm two-seaters
+ for(const y of [2.8425,4.5475,6.2525]){
+ const x=1.77;
+ for(const side of [-1,1]){
+ let u=y+.57*side;
+ for(let k of [-1,1])rod([x+k*.277,u,.007],[x+k*.237,u,.59],.022,oak,8);
+ round(x,u,.565,.546,.045,.046,.022,wood,2);
+ ct(x,u,.248,.562,.04,.066,oak,2);
+ let v=y+.284*side;
+ round(x+.056,v,.303,.548,.516,.087,.042,0xffefd1);
+ round(x-.263,v,.361,.134,.516,.429,.059,0xffefd1);
+ }
+ for(let dx of [-.22,.255])ct(x+dx,y,.256,.041,1.14,.053,wood,2);
+ for(let k of [-1,1])rod([x+k*.242,y,.26],[x+k*.224,y,.59],.019,oak,8);
+ round(x,y,.565,.546,.045,.046,.022,wood,2);
+ }
+ booth();
  desk(.89,8.41,.4,1.56);plant(1.11,8.65,.755,.65);
- for(let i of [4.08,5.48,6.88])for(let j of [9.76,10.36])chair(i,j,-90,0xd3bc9f,true);
+ for(let i=0;i<5;i++)chair(4.27+.80*i,10.29,0,0xd3bc9f,true);
+ for(let i=0;i<4;i++){
+   const px=4.67+.80*i;
+   for(const py of [9.86,10.50])ct(px,py,.008,.18,.06,.025,steel);
+   ct(px,10.18,.055,.032,.88,1.125,0xd7e2db);
+   for(const py of [9.74,10.62])ct(px,py,.032,.04,.02,1.168,0xc4b59d);
+   ct(px,10.18,1.18,.04,.90,.02,0xc4b59d);
+ }
  // Reception desk and stacked screens
  // Counter section: 700 mm ledge, 1100 mm privacy upstand.
  box(3.462,5.03,.009,.143,3.19,.652,0xc5a480,2);
@@ -243,7 +350,7 @@ if(!roof&&showFurniture){
  box(3.58,5.626,.70,.092,2.591,.367,white);
  box(3.584,5.148,.844,.084,.478,.008,0x655f56);
  box(3.508,5.03,1.067,.235,3.19,.033,white);
- for(let y of [6.32,7.31]){chair(4.42,y,-90,teal);screen(3.889,y,-90,.74)}
+ for(let y of [6.32,7.31]){chair(4.42,y,-90,y<7?leaf:lemon);screen(3.889,y,-90,.74)}
  // Recess for the tabletop change dispenser, the rest of its case is on the staff side.
  function changeDispenser(){
   const x=3.327,y=5.16,z=.701;
@@ -274,15 +381,15 @@ if(!roof&&showFurniture){
  for(let z of [1.27,1.99]){box(3.38,3.8,z,.075,.92,.536,black);box(3.366,3.82,z+.018,.017,.88,.5,0x243138)}
  if(eye){for(let i=0;i<6;i++)box(5.314,5.12+i*.51,.065,.02,.502,2.47,0xe8dcca,1);box(5.263,6.48,.12,.05,.68,2.48,0xf5eee3)}
  cabinet(3.58,3.72,.445,1.17,low?.87:1.89);cabinet(4.96,3.72,.35,1.17,low?.87:1.89);
- desk(3.105,.74,1.16,.73);for(let x of [3.36,3.96])for(let y of [.43,1.774])stool(x,y);
+ consult();
  bed(6.52,.425,true,blue);equipment(5.39,1.22);
  toilet(8.03,.49);sink(8.96,.245,.69);ct(7.75,1.53,0,.33,.58,.45,white);
  toilet(10.94,1.7,true);toilet(9.4,10.2,true);toilet(16.47,2.49);sink(16.49,3.49,.69);
  cabinet(9.61,.73,1.17,.38);sink(11.12,.34,.72);
  for(let x of [5.79,7.91])stool(x,3.681,beige);
  for(let dx of [0,2.65]){
- bed(5.815+dx,5.03,false,0x83b6ac);desk(7.278+dx,4.88,.7,1.8);
- stool(6.931+dx,5.035);chair(6.926+dx,6.097,90,blue);
+ bed(5.815+dx,5.03,false,vanilla);examDesk(7.278+dx,4.88);
+ stool(6.931+dx,5.035,vanilla);chair(6.926+dx,6.097,90,dx?leaf:0xf38736);
  screen(7.792+dx,5.56,90,.94);screen(7.792+dx,6.12,90,.94);
  if(!low)box(5.48+dx,8.015,1.55,dx?1.53:2.46,.22,.59,0xe8dac6,2);
  for(let i=0;i<6;i++)ct(5.49+dx+.039*i,6.694+.042*(i%2),.19,.043,.095,low?.81:2.46,0xd1c3ad)
@@ -298,7 +405,7 @@ if(!roof&&showFurniture){
  cabinet(15.36,2.16,.54,.717,low?1.05:1.84,porc,1);
  desk(13.93,1.05,.45,1.34);for(let y of [1.54,2.119])stool(13.66,y,blue);
  for(let y of [3.82,5.07,6.32]){
- bed(14.996,y,true,0x88b3bf);
+ if(y===5.07)bed(14.996,y,true,vanilla,true);else lounge(y);
  for(let i=0;i<10;i++)ct(15.51+.041*i,y+.373+(i%2)*.039,.17,.045,.11,low?.87:2.46,0xb3d1ce)
  }
  // Built-in desk, 500 mm normal to the diagonal, 700 mm AFF.
@@ -306,16 +413,17 @@ if(!roof&&showFurniture){
  prism(planDesk,.659,.041,0xc79d71,2,0xe5bf8d);
  box(12.72,7.765,.593,.305,.033,.066,0xc69d77);
  box(11.961,8.49,.594,.03,.139,.066,0xc69d77);
- stool(13.56,8.01,0x98aaa3);
- chair(13.03,8.50,-90,teal);chair(12.72,9.17,180,sage);
- bed(12.883,10.278,true,0xc9a687);
+ chair(13.43,8.046,-90,lemon);
+ for(let i of [-1,1])for(let j of [-1,1])cyl(12.883+i*.767,10.228+j*.276,.003,.033,.159,0x805a3d);
+ round(12.883,10.228,.15,1.766,.72,.175,.065,0xb99570);
+ round(12.883,10.228,.325,1.8,.75,.142,.075,0xe1bd92);
  stool(10.28,10.18);cabinet(11.34,9.79,.45,.81,.8);
  for(let i of [16.09,17.47])cabinet(i,.13,.34,1.8,low?.97:1.8,beige,3);
  cabinet(16.085,4.65,.54,1.18);sink(16.37,4.96,.84);cabinet(16.1,3.92,.59,.65,.95,porc,1);
  cabinet(17.02,7.23,.87,.34);cabinet(17.963,7.23,.84,.34);
  desk(18.96,2.317,1.78,.7);chair(20.055,1.91,180,blue);screen(19.7,2.8,180);plant(18.327,1.22,0,1.33);
  for(let i=0;i<3;i++){cabinet(18.01+i*.91,3.19,.9,.51,low?1.1:1.8,0xe1d8c9,2);cabinet(17.994+.9*i,.1,.88,.35,low?.95:1.8)}
- desk(18.98,4.91,.84,1.17);for(let y of [5.156,5.8])for(let x of [18.68,20.12])chair(x,y,x>19?-90:90,sage)
+ desk(18.98,4.735,.84,1.35);for(let y of [5.0725,5.7475])for(let x of [18.68,20.12])chair(x,y,x>19?-90:90,sage)
 }
 // Terrace, staircase, ramp (6.345 m run), planting and handrail
 box(-.926,10.1,-.54,15.36,2.04,.041,0xdad8ce,1)
@@ -487,8 +595,16 @@ if(k===3){let light=roof?.64+.3*height+.055*sin(8*X+7*Y):eye?1.15:1;L*=light}
  return pixels
 }
 const presets={
+ sofas:{x:3.26,y:4.51,z:1.65,az:-90,el:27,span:3.27,mode:'eye',eye:true},
+ aisle:{x:2.45,y:7.97,z:1.44,az:-22,el:18,span:1.85,mode:'eye',eye:true},
+ desk1:{x:6.32,y:4.38,z:1.62,az:133,el:31,span:1.72,mode:'eye',eye:true},
+ desk2:{x:8.97,y:4.38,z:1.62,az:133,el:31,span:1.72,mode:'eye',eye:true},reception:{x:4.87,y:5.27,z:1.51,az:-152,el:32,span:1.9,mode:'eye',eye:true},
+ water:{x:1.42,y:2.33,z:1.46,az:-1,el:22,span:1.98,mode:'eye',eye:true},
+ bp:{x:2.26,y:6.98,z:1.42,az:-116,el:23,span:1.72,mode:'eye',eye:true},
+ talk:{x:4.83,y:2.01,z:1.56,az:-47,el:36,span:2.13,mode:'eye',eye:true},
+ clinic2:{x:9.18,y:7.77,z:1.58,az:4,el:17,span:1.82,mode:'eye',eye:true},
  director:{x:18.24,y:2.71,z:1.42,az:36,el:7,span:1.96,mode:'eye',eye:true},
- staff:{x:18.24,y:5.82,z:1.42,az:36,el:7,span:1.96,mode:'eye',eye:true},
+ staff:{x:19.38,y:3.86,z:1.61,az:180,el:29,span:2.18,mode:'eye',eye:true},
  hall:{x:3.28,y:2.92,z:1.46,az:90,el:3,span:1.83,mode:'eye',eye:true},
  low:{x:9.76,y:5.66,z:.41,az:14,el:55,span:24.8,fmt:1.41,mode:'low'},
  top:{x:9.98,y:6.04,z:.3,az:0,el:90,span:23.45,fmt:1.64,mode:'low'},
@@ -496,10 +612,10 @@ const presets={
  front:{x:9.9,y:6.5,z:1.57,az:17,el:3.2,span:26.6,fmt:2.6,mode:'roof'},
  eye:{x:.21,y:7.29,z:1.43,az:57,el:6,span:2.07,mode:'eye',eye:true},
  clinic:{x:5.77,y:7.82,z:1.5,az:22,el:17,span:1.82,mode:'eye',eye:true},
- treatment:{x:13.16,y:2.68,z:1.58,az:146,el:14,span:1.88,mode:'eye',eye:true},
+ treatment:{x:13.03,y:4.78,z:1.59,az:99,el:25,span:2.25,mode:'eye',eye:true},
  pay:{x:1.978,y:5.97,z:1.25,az:76,el:15,span:1.58,mode:'eye',eye:true},
- exam:{x:13.35,y:9.857,z:1.64,az:-25,el:26,span:1.59,mode:'eye',eye:true},
- ward:{x:4.02,y:8.81,z:1.58,az:94,el:12,span:1.9,mode:'eye',eye:true}
+ exam:{x:11.99,y:9.18,z:1.53,az:94,el:27,span:2.48,mode:'eye',eye:true},
+ ward:{x:3.86,y:8.54,z:1.52,az:137,el:21,span:1.96,mode:'eye',eye:true}
 };
 
 const $=id=>document.getElementById(id),canvas=$('stage'),ctx=canvas.getContext('2d'),nav=[...document.querySelectorAll('nav button')];
@@ -522,7 +638,7 @@ function focusOn(i){
  $('focus').querySelector('b').textContent=name;$('focus').querySelector('span').textContent=area?area.toFixed(2)+' ㎡':'';update()
 }
 function press(el,val){el.classList.toggle('active',val);el.setAttribute('aria-pressed',String(val))}
-const choices={eye:{eye:'待合から受付',hall:'中待合・通路',director:'院長室',staff:'スタッフ室',pay:'受付・自動釣銭機',clinic:'診察室１',treatment:'処置室',ward:'感染外来待合',exam:'感染外来診察室'},roof:{roof:'外観全体',front:'正面から'}};
+const choices={eye:{eye:'待合から受付',sofas:'受付から待合',aisle:'入口から待合',water:'北側カウンター',bp:'血圧測定',talk:'説明室',hall:'中待合・通路',director:'院長室',staff:'スタッフ室',reception:'受付内',pay:'受付・自動釣銭機',clinic:'診察室１',clinic2:'診察室２',desk1:'診察室１・机',desk2:'診察室２・机',treatment:'処置室',ward:'感染外来待合',exam:'感染外来診察室'},roof:{roof:'外観全体',front:'正面から'}};
 function group(){return v.eye?'eye':v.mode==='roof'?'roof':view==='top'?'top':'low'}
 function loads(name){
  let mesh=v?.mesh,shadow=v?.shadow;v={...presets[name],mesh,shadow};view=name;zoomFactor=1;

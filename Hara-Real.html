@@ -289,15 +289,16 @@ function consult(){
  }
 }
 if(!roof&&showFurniture){
- desk(.087,.09,2.84,.45);for(let x of [1.15,1.85,2.54])chair(x,.81,0,0xffefd1);
+ // Maniera palette (approximate display colors, based on approved sample images).
+ const maniera8251=0xeee0c8,maniera8258=0xb8a58e,maniera8249=0x949972;
+ desk(.087,.09,2.84,.45);for(let x of [1.15,1.85,2.54])chair(x,.81,0,maniera8249);
  round(.44,.311,.752,.332,.369,.425,.04,white);cyl(.44,.29,1.177,.133,.185,0xa1d8dd,24);
  ct(.44,.498,.806,.233,.012,.23,0x757d80);ct(.44,.505,.788,.256,.066,.017,steel);
  for(let i of [-1,1])ct(.44+.058*i,.514,1.004,.042,.035,.056,i<0?0xdc7455:0x468eb4);
  // West wall: three connected banks, eight individual seats
- let seatIndex=0;
  for(const [start,count] of [[1.57,3],[3.71,2],[5.25,3]]){
  for(let i=0;i<count;i++){
- const y=start+.60*i+.30,c=seatIndex++%2?0xffefd1:0xb69a80;
+ const y=start+.60*i+.30,c=count===3&&i===1?maniera8258:maniera8251;
  for(let x of [.16,.635])for(let dy of [-.265,.265])ct(x,y+dy,.005,.044,.042,.327,oak,2);
  ct(.40,y,.287,.566,.595,.062,wood,2);
  round(.436,y,.35,.528,.596,.101,.047,c);
@@ -307,7 +308,7 @@ if(!roof&&showFurniture){
  rod([.227,y,.657],[.236,y,.657],.015,tint(c,.75),12);
  ct(.237,y,.657,.005,.019,.019,tint(c,.8));
  }
- for(let j=1;j<count;j++)round(.436,start+.60*j,.441,.514,.052,.205,.025,0xb69a80);
+ for(let j=1;j<count;j++)round(.436,start+.60*j,.441,.514,.052,.205,.025,maniera8251);
  }
  // Three 1185 x 660 mm two-seaters
  for(const y of [2.8425,4.5475,6.2525]){
@@ -318,8 +319,8 @@ if(!roof&&showFurniture){
  round(x,u,.565,.546,.045,.046,.022,wood,2);
  ct(x,u,.248,.562,.04,.066,oak,2);
  let v=y+.284*side;
- round(x+.056,v,.303,.548,.516,.087,.042,0xffefd1);
- round(x-.263,v,.361,.134,.516,.429,.059,0xffefd1);
+ round(x+.056,v,.303,.548,.516,.087,.042,maniera8251);
+ round(x-.263,v,.361,.134,.516,.429,.059,maniera8251);
  }
  for(let dx of [-.22,.255])ct(x+dx,y,.256,.041,1.14,.053,wood,2);
  for(let k of [-1,1])rod([x+k*.242,y,.26],[x+k*.224,y,.59],.019,oak,8);

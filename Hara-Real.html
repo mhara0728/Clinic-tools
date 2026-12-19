@@ -258,6 +258,86 @@ function infectionDaybench(x,y){
  round(x,y,.17,1.785,.585,.103,.023,base);
  round(x,y,.273,1.8,.6,.127,.027,seat)
 }
+// Office chairs based on the supplied catalog photographs. Color values are approximate.
+const persimmonOrange=0xc77b53,canaryYellow=0xd4bf24,grassGreen=0x8d9a59,strongYellow=0xc5a326;
+function swivelBase(x,y,a,R,col){
+ const T=furnitureAxes(x,y,a),wheel=0x2d2e2c;
+ // Swept, tapered five-star spokes, each with two black casters.
+ for(let i=0;i<5;i++){
+  const t=-PI/2+i*2*PI/5,cs=cos(t),sn=sin(t);
+  function P(r,u,z){return T(r*cs-u*sn,r*sn+u*cs,z)}
+  const sections=[[.038,.084,.074,.064],[R*.42,.068,.074,.052],[R*.72,.048,.058,.036],[R-.03,.039,.043,.03]];
+  const rings=sections.map(([r,w,z,h])=>[P(r,-w/2,z),P(r,w/2,z),P(r,w/2,z+h),P(r,-w/2,z+h)]);
+  for(let k=0;k<rings.length-1;k++)for(let j=0;j<4;j++){
+   let n=(j+1)%4;face(rings[k][j],rings[k][n],rings[k+1][n],rings[k+1][j],col)
+  }
+  face(...rings[0].slice().reverse(),col);face(...rings[rings.length-1],col);
+  for(let side of [-1,1]){
+   let rr=R-.03,offset=side*.0145,lo=[],hi=[],N=12;
+   for(let j=0;j<N;j++){
+    const ph=j*2*PI/N,r=rr+.028*cos(ph),z=.031+.028*sin(ph);
+    lo.push(P(r,offset-.013,z));hi.push(P(r,offset+.013,z))
+   }
+   for(let j=0;j<N;j++){
+    let n=(j+1)%N;face(lo[j],hi[j],hi[n],lo[n],wheel)
+   }
+   for(let j=1;j<N-1;j++){face(lo[0],lo[j],lo[j+1],null,wheel);face(hi[0],hi[j+1],hi[j],null,wheel)}
+  }
+ }
+ cyl(x,y,.083,.063,.06,col,16);
+ cyl(x,y,.14,.039,.159,0x333735,16);
+ cyl(x,y,.295,.024,.090,0x999c99,16);
+ round(x,y,.365,.195,.22,.056,.055,0x3f4140);
+}
+// Softly bevel the seat and cloth back padding separately from the resin shell.
+function paddedTaskPanel(T,profile,thick,c){
+ const u=[-1,-.97,-.88,-.65,-.33,0,.33,.65,.88,.97,1],n=profile.length-1,m=u.length-1,bevel=thick*.42;
+ function P(i,j,inner){
+  const [v,z,w]=profile[i],p=profile[Math.max(0,i-1)],q=profile[Math.min(n,i+1)],dy=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dy,dz)||1;
+  const side=Math.abs(u[j]),rim=Math.max(side**7,i===0||i===n?1:i===1||i===n-1?.38:0),offset=inner?-thick+bevel*rim:-bevel*rim;
+  return T(w*u[j],v-offset*dz/l,z+offset*dy/l)
+ }
+ const A=profile.map((_,i)=>u.map((_,j)=>P(i,j,false))),B=profile.map((_,i)=>u.map((_,j)=>P(i,j,true)));
+ for(let i=0;i<n;i++){
+  for(let j=0;j<m;j++){
+   face(A[i][j],A[i][j+1],A[i+1][j+1],A[i+1][j],c);
+   face(B[i][j],B[i+1][j],B[i+1][j+1],B[i][j+1],c)
+  }
+  face(A[i][0],A[i+1][0],B[i+1][0],B[i][0],c);
+  face(A[i][m],B[i][m],B[i+1][m],A[i+1][m],c)
+ }
+ for(let j=0;j<m;j++){
+  face(A[0][j+1],A[0][j],B[0][j],B[0][j+1],c);
+  face(A[n][j],A[n][j+1],B[n][j+1],B[n][j],c)
+ }
+}
+function taskSeat(T,c,w=.24){
+ paddedTaskPanel(T,[[-.229,.464,w*.57],[-.222,.478,w*.78],[-.21,.486,w*.90],[-.18,.491,w*.983],[-.07,.491,w],[.058,.480,w*.97],[.139,.469,w*.92],[.175,.465,w*.84],[.196,.463,w*.65]],.070,c)
+}
+// F chair KG-140SA-W9, textured cloth low back, white base, no arms / hanger.
+function fChair(x,y,a,c){
+ const T=furnitureAxes(x,y,a),frame=0xf2f3f1;
+ swivelBase(x,y,a,.312,frame);
+ taskSeat(T,c,.244);
+ const back=[[.165,.472,.125],[.183,.493,.177],[.200,.533,.221],[.212,.579,.235],[.225,.636,.215],[.237,.705,.186],[.249,.805,.178],[.258,.883,.181],[.257,.912,.167],[.254,.922,.147]];
+ const shell=back.map(([v,z,w])=>[v+.042,z-.006,w*.975]);
+ moldedPanel(T,shell,.023,frame,.008);
+ paddedTaskPanel(T,back,.044,c);
+ // White structural supports below the back and seat (no armrests).
+ for(let s of [-1,1]){
+  sizedMember(T,[[s*.172,.069,.392,.037,.067],[s*.19,.173,.409,.034,.059],[s*.184,.217,.478,.036,.042],[s*.156,.245,.54,.032,.044]],frame,0)
+ }
+}
+// KT-170PV-W9: black five-star foot, white resin back, same-color cloth seat/back, no arms.
+function ktChair(x,y,a,c){
+ const T=furnitureAxes(x,y,a),frame=0xf2f3f0;
+ swivelBase(x,y,a,.285,0x303533);
+ taskSeat(T,c,.2225);
+ const back=[[.158,.468,.152],[.174,.49,.193],[.192,.527,.218],[.208,.601,.219],[.224,.715,.21],[.234,.782,.198],[.23,.814,.168],[.226,.825,.144]];
+ moldedPanel(T,back.map(([v,z,w])=>[v+.042,z-.006,w*.985]),.021,frame,.007);
+ paddedTaskPanel(T,back,.044,c);
+ sizedMember(T,[[0,.137,.385,.058,.049],[0,.207,.431,.055,.035],[0,.235,.535,.074,.037]],0x484a48,0)
+}
 function stool(x,y,c=teal){cyl(x,y,.015,.165,.03,steel);cyl(x,y,.04,.036,.38,steel);cyl(x,y,.42,.18,.082,c,16)}
 function examDesk(x,y){
  const frame=0xf4f4f5,top=[];
@@ -426,7 +506,7 @@ if(!roof&&showFurniture){
  box(3.58,5.626,.70,.092,2.591,.367,white);
  box(3.584,5.148,.844,.084,.478,.008,0x655f56);
  box(3.508,5.03,1.067,.235,3.19,.033,white);
- for(let y of [6.32,7.31]){chair(4.42,y,-90,y<7?leaf:lemon);screen(3.889,y,-90,.74)}
+ for(let y of [6.32,7.31]){ktChair(4.42,y,-90,y<7?grassGreen:strongYellow);screen(3.889,y,-90,.74)}
  // Recess for the tabletop change dispenser, the rest of its case is on the staff side.
  function changeDispenser(){
   const x=3.327,y=5.16,z=.701;
@@ -466,7 +546,7 @@ if(!roof&&showFurniture){
  for(let x of [5.89,7.88,8.58])c53Chair(x,3.62);
  for(let dx of [0,2.65]){
  bed(5.815+dx,5.03,false,vanilla);examDesk(7.278+dx,4.88);
- stool(6.931+dx,5.035,vanilla);chair(6.926+dx,6.097,90,dx?leaf:0xf38736);
+ stool(6.931+dx,5.035,vanilla);fChair(6.926+dx,6.097,90,dx?canaryYellow:persimmonOrange);
  screen(7.792+dx,5.56,90,.94);screen(7.792+dx,6.12,90,.94);
  if(!low)box(5.48+dx,8.015,1.55,dx?1.53:2.46,.22,.59,0xe8dac6,2);
  for(let i=0;i<6;i++)ct(5.49+dx+.039*i,6.694+.042*(i%2),.19,.043,.095,low?.81:2.46,0xd1c3ad)
@@ -490,7 +570,7 @@ if(!roof&&showFurniture){
  prism(planDesk,.659,.041,0xc79d71,2,0xe5bf8d);
  box(12.72,7.765,.593,.305,.033,.066,0xc69d77);
  box(11.961,8.49,.594,.03,.139,.066,0xc69d77);
- chair(13.43,8.046,-90,lemon);
+ ktChair(13.43,8.046,-90,strongYellow);
  infectionDaybench(12.883,10.30);
  stool(10.28,10.18);cabinet(11.34,9.79,.45,.81,.8);
  for(let i of [16.09,17.47])cabinet(i,.13,.34,1.8,low?.97:1.8,beige,3);

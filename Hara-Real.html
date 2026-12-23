@@ -221,7 +221,7 @@ function moldedPanel(T,profile,thick,c,curve=.009){
   face(A[n][j],A[n][j+1],B[n][j+1],B[n][j],c)
  }
 }
-// Furniture selection, 2026-12-21. Dimensions in metres. Appearance is approximate.
+// Furniture selection, 2026-12-23 (v18). Dimensions in metres. Appearance is approximate.
 // Rounded cushion with a continuous closed surface (no section seams).
 function softCushion(x,y,z,w,d,h,c,r=.04){
  const levels=[[0,.78],[.075,.94],[.25,1],[.70,1],[.91,.97],[1,.89]];
@@ -529,16 +529,12 @@ function lounge(y){
  round(x+.36,y,.838,.25,.656,.162,.10,c);
 }
 function booth(){
- const c=0xd5aa67;
- for(let yy of [7.39,8.13]){
- for(let j=0;j<10;j++){
- let t=j*PI/20;
- ct(.492,yy,1.29+.135*sin(t),.77-.27*(1-cos(t)),.027,.135*(sin(t+PI/20)-sin(t))+.001,c,2)
- }
- ct(.492,yy,.003,.77,.027,1.288,c,2);
- }
- ct(.122,7.76,.01,.027,.72,1.27,c,2);
- ct(.416,7.76,.679,.56,.71,.033,white);
+ // RF Yamakawa Z-SHPCB2-70BPNA: W736 × D600 × H1200, natural, with back panel.
+ // Model desk surface at approximately 712 mm; BP monitor remains illustrative.
+ const c=0xd8ba8c;
+ for(const yy of [7.401,8.119])ct(.40,yy,.005,.60,.018,1.195,c,2);
+ ct(.109,7.76,.005,.018,.700,1.195,c,2);
+ ct(.409,7.76,.687,.582,.700,.025,c,2);
  for(let y of [7.55,7.97])ct(.42,y,.712,.395,.022,.065,porc);
  ct(.42,7.76,.777,.404,.46,.021,white);
  round(.434,7.76,.798,.36,.42,.06,.036,porc);
@@ -570,7 +566,7 @@ function consult(){
 if(!roof&&showFurniture){
  // Maniera palette (approximate display colors, based on approved sample images).
  const maniera8251=0xf1e8dc,maniera8258=0xb8a58e,maniera8249=0x949972;
- desk(.087,.09,2.84,.45);for(let x of [.44,1.15,1.85])restuckChair(x,.81,maniera8249);
+ desk(.087,.09,2.84,.45);for(let x of [.44,1.15,1.85])restuckChair(x,.70,maniera8249);
  round(2.54,.311,.752,.332,.369,.425,.04,white);cyl(2.54,.29,1.177,.133,.185,0xa1d8dd,24);
  ct(2.54,.498,.806,.233,.012,.23,0x757d80);ct(2.54,.505,.788,.256,.066,.017,steel);
  for(let i of [-1,1])ct(2.54+.058*i,.514,1.004,.042,.035,.056,i<0?0xdc7455:0x468eb4);
@@ -590,7 +586,7 @@ if(!roof&&showFurniture){
    rod([.687,ys,.419],[.687,ys,.345],.0011,tint(c,.91),6);
   }
  }
- // Front row: CRES NATALE BW ×6.
+ // Front row: CRES NATALE AW ×6; two groups of three with 1240 mm central gap.
  // Catalog outer dimensions; detailed upholstery and joinery are visual approximations.
  // CR'ES NATALE AW — upholstered arms, W570 D555 H720 SH450 mm.
  function nataleAW(x,y,c){
@@ -632,15 +628,15 @@ if(!roof&&showFurniture){
   moldedPanel(T,[[.134,.339,.238],[.145,.373,.249],[.16,.45,.250],[.18,.54,.250],[.201,.638,.249],[.216,.692,.239],[.218,.710,.23],[.216,.720,.21]],.050,c,.008);
  }
  // Six NATALE AW seats. Alternating beige and cream, three of each.
- const frontPositions=[2.5525,3.1325,4.2575,4.8375,5.9625,6.5425];
- frontPositions.forEach((y,i)=>nataleAW(1.77,y,i%2===0?maniera8258:maniera8251));
+ const frontPositions=[2.585,3.195,3.805,5.615,6.225,6.835];
+ frontPositions.forEach((y,i)=>nataleAW(1.70,y,i%2===0?maniera8258:maniera8251));
  booth();
  desk(.89,8.41,.4,1.56);plant(1.11,8.65,.755,.65);
  // Infectious waiting: Mucel Arm ×4 plus a removable round stool. Ivory upholstery is L-8251 / L-6339, approximate digital display.
- for(let i=0;i<4;i++)mucelArm(4.27+.80*i,10.29,maniera8251);
- stool(7.55,10.28,maniera8258);
+ for(let i=0;i<4;i++)mucelArm(4.12+.80*i,10.29,maniera8251);
+ stool(7.49,10.28,maniera8258);
  for(let i=0;i<4;i++){
-   const px=4.67+.80*i;
+   const px=4.52+.80*i;
    for(const py of [9.86,10.50])ct(px,py,.008,.18,.06,.025,steel);
    ct(px,10.18,.055,.032,.88,1.125,0xd7e2db);
    for(const py of [9.74,10.62])ct(px,py,.032,.04,.02,1.168,0xc4b59d);

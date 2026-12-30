@@ -735,7 +735,7 @@ if(!roof&&showFurniture){
  for(let dx of [0,2.65]){
  bed(5.815+dx,5.03,false,leather6612);examDesk(7.278+dx,4.88);
  supportStool(6.931+dx,5.035,-90,leather6612,false);
- fixedRoundStool(5.91+dx,6.30,leather6612);
+ fixedRoundStool(dx?9.04:5.91,dx?6.84:6.30,leather6612);
  fChair(6.926+dx,6.097,90,dx?canaryYellow:persimmonOrange);
  screen(7.792+dx,5.56,90,.94);screen(7.792+dx,6.12,90,.94);
  if(!low)box(5.48+dx,8.015,1.55,dx?1.53:2.46,.22,.59,0xe8dac6,2);
@@ -968,7 +968,7 @@ const presets={
  front:{x:9.9,y:6.5,z:1.57,az:17,el:3.2,span:26.6,fmt:2.6,mode:'roof'},
  eye:{x:.21,y:7.29,z:1.43,az:57,el:6,span:2.07,mode:'eye',eye:true},
  clinic:{x:5.77,y:7.82,z:1.5,az:22,el:17,span:1.82,mode:'eye',eye:true},
- echo:{x:6.86,y:1.95,z:1.48,az:19,el:22,span:1.66,mode:'eye',eye:true},
+ echo:{x:6.61,y:2.07,z:1.48,az:-9,el:28,span:2.12,mode:'eye',eye:true},
  treatment:{x:13.03,y:4.78,z:1.59,az:99,el:25,span:2.25,mode:'eye',eye:true},
  pay:{x:1.978,y:5.97,z:1.25,az:76,el:15,span:1.58,mode:'eye',eye:true},
  exam:{x:11.99,y:9.18,z:1.53,az:94,el:27,span:2.48,mode:'eye',eye:true},
